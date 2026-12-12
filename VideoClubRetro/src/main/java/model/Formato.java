@@ -4,6 +4,13 @@
  */
 package model;
 
+import Controller.Conexion;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
 /**
  *
  * @author torao
@@ -37,4 +44,37 @@ public class Formato {
     public String toString() {
         return nombre_formato;
     }
+    public static ArrayList<Formato> listarFormatos() {
+
+    ArrayList<Formato> lista = new ArrayList<>();
+
+    String sql = "SELECT * FROM formato";
+
+    try (Connection con = Conexion.conectar()) {
+
+        if (con == null) {
+            return lista;
+        }
+
+        PreparedStatement ps = con.prepareStatement(sql);
+
+        ResultSet rs = ps.executeQuery();
+
+        while (rs.next()) {
+
+            Formato f = new Formato(
+                    rs.getInt("id_formato"),
+                    rs.getString("nombre_formato")
+            );
+
+            lista.add(f);
+        }
+
+    } catch (SQLException e) {
+
+        System.out.println(e.getMessage());
+    }
+
+    return lista;
+}
 }
