@@ -625,12 +625,32 @@ public class AdminObras extends javax.swing.JFrame {
         });
 
         btnModificarEjemplar.setText("Modificar");
+        btnModificarEjemplar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnModificarEjemplarActionPerformed(evt);
+            }
+        });
 
         btnEliminarEjemplar.setText("Eliminar");
+        btnEliminarEjemplar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEliminarEjemplarActionPerformed(evt);
+            }
+        });
 
         btnArrendar.setText("Arrendar");
+        btnArrendar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnArrendarActionPerformed(evt);
+            }
+        });
 
         btnDevolver.setText("Devolver");
+        btnDevolver.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDevolverActionPerformed(evt);
+            }
+        });
 
         BuscarEjemplar.setText("Buscar:");
 
@@ -992,6 +1012,93 @@ public class AdminObras extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "ID inválido.");
         }
     }//GEN-LAST:event_btnEliminarSerieActionPerformed
+
+    private void btnModificarEjemplarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarEjemplarActionPerformed
+        try {
+            if (txtIdEjemplar.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione un ejemplar de la tabla para modificar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdEjemplar.getText().trim());
+            Obra o = (Obra) cmbObraEjemplar.getSelectedItem();
+            Formato f = (Formato) cmbFormatoEjemplar.getSelectedItem();
+
+            if (o == null || f == null) {
+                JOptionPane.showMessageDialog(this, "Seleccione una obra y un formato.");
+                return;
+            }
+
+            String resultado = Ejemplar.actualizarEjemplar(id, o.getId_obra(), f.getId_formato());
+            JOptionPane.showMessageDialog(this, resultado);
+
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID de ejemplar inválido.");
+        }
+    }//GEN-LAST:event_btnModificarEjemplarActionPerformed
+
+    private void btnEliminarEjemplarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarEjemplarActionPerformed
+        try {
+            if (txtIdEjemplar.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione un ejemplar de la tabla para eliminar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdEjemplar.getText().trim());
+
+            int confirmar = JOptionPane.showConfirmDialog(this,
+                    "¿Seguro que desea eliminar este ejemplar?", "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (confirmar != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            String resultado = Ejemplar.borraPorId(id);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            txtIdEjemplar.setText("");
+            txtEstadoEjemplar.setText("");
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID de ejemplar inválido.");
+        }
+    }//GEN-LAST:event_btnEliminarEjemplarActionPerformed
+
+    private void btnArrendarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnArrendarActionPerformed
+        try {
+            if (txtIdEjemplar.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione un ejemplar disponible de la tabla para arrendar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdEjemplar.getText().trim());
+
+            String resultado = Ejemplar.arrendarEjemplar(id);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            txtIdEjemplar.setText("");
+            txtEstadoEjemplar.setText("");
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID de ejemplar inválido.");
+        }
+    }//GEN-LAST:event_btnArrendarActionPerformed
+
+    private void btnDevolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDevolverActionPerformed
+        try {
+            if (txtIdEjemplar.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione un ejemplar arrendado de la tabla para devolver.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdEjemplar.getText().trim());
+
+            String resultado = Ejemplar.devolverEjemplar(id);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            txtIdEjemplar.setText("");
+            txtEstadoEjemplar.setText("");
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID de ejemplar inválido.");
+        }
+    }//GEN-LAST:event_btnDevolverActionPerformed
 
     /**
      * @param args the command line arguments
