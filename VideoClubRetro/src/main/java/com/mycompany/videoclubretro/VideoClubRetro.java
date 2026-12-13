@@ -6,6 +6,10 @@ package com.mycompany.videoclubretro;
 
 import java.sql.SQLException;
 import model.Obra;
+import model.Formato;
+import model.Ejemplar;
+import model.Pelicula;
+import model.Serie;
 
 /**
  *
@@ -14,7 +18,6 @@ import model.Obra;
 public class VideoClubRetro {
     
      public static void main(String[] args) {
-
         try {
 
             Obra.pruebaSelect();
