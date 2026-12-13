@@ -4,6 +4,14 @@
  */
 package view;
 
+import model.Obra;
+import model.Pelicula;
+import model.Serie;
+import model.Formato;
+import model.Ejemplar;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author torao
@@ -15,6 +23,200 @@ public class AdminObras extends javax.swing.JFrame {
      */
     public AdminObras() {
         initComponents();
+        cargarPeliculas();
+        cargarSeries();
+        cargarEjemplares();
+        cargarComboObras();
+        cargarComboFormatos();
+        configurarSeleccionPeliculas();
+        configurarSeleccionSeries();
+        configurarSeleccionEjemplares();
+        
+    }
+    
+    private void cargarPeliculas() {
+
+    DefaultTableModel modelo =
+            (DefaultTableModel) tblPeliculas.getModel();
+
+    modelo.setRowCount(0);
+
+    for (Obra o : Obra.listarObras()) {
+
+        if (o instanceof Pelicula) {
+
+            Pelicula p = (Pelicula) o;
+
+            modelo.addRow(new Object[]{
+                p.getId_obra(),
+                p.getNombre(),
+                p.getAnio(),
+                p.getGenero(),
+                p.getDuracion()
+                });
+            }
+        }
+    }
+    private void cargarSeries() {
+
+    DefaultTableModel modelo =
+            (DefaultTableModel) tblSeries.getModel();
+
+    modelo.setRowCount(0);
+
+    for (Obra o : Obra.listarObras()) {
+
+        if (o instanceof Serie) {
+
+            Serie s = (Serie) o;
+
+            modelo.addRow(new Object[]{
+                s.getId_obra(),
+                s.getNombre(),
+                s.getAnio(),
+                s.getGenero(),
+                s.getTemporadas(),
+                s.getEpisodios()
+                });
+            }
+        }
+    }
+    private void cargarEjemplares() {
+
+    DefaultTableModel modelo =
+            (DefaultTableModel) tblEjemplares.getModel();
+
+    modelo.setRowCount(0);
+
+    for (Ejemplar e : Ejemplar.listarEjemplares()) {
+
+        modelo.addRow(new Object[]{
+            e.getId_ejemplar(),
+            e.getObra().getNombre(),
+            e.getFormato().getNombre_formato(),
+            e.getEstado()
+            });
+        }
+    }
+    private void cargarComboObras() {
+
+    cmbObraEjemplar.removeAllItems();
+
+    for (Obra o : Obra.listarObras()) {
+
+        cmbObraEjemplar.addItem(o);
+        }
+    }
+    
+    private void cargarComboFormatos() {
+
+    cmbFormatoEjemplar.removeAllItems();
+
+    for (Formato f : Formato.listarFormatos()) {
+
+        cmbFormatoEjemplar.addItem(f);
+        }
+    }
+    
+    private void configurarSeleccionPeliculas() {
+
+    tblPeliculas.getSelectionModel().addListSelectionListener(e -> {
+
+        int fila = tblPeliculas.getSelectedRow();
+
+        if (fila != -1) {
+
+            txtIdPelicula.setText(
+                    tblPeliculas.getValueAt(fila, 0).toString());
+
+            txtNombrePelicula.setText(
+                    tblPeliculas.getValueAt(fila, 1).toString());
+
+            txtAnioPelicula.setText(
+                    tblPeliculas.getValueAt(fila, 2).toString());
+
+            txtGeneroPelicula.setText(
+                    tblPeliculas.getValueAt(fila, 3).toString());
+
+            txtDuracionPelicula.setText(
+                    tblPeliculas.getValueAt(fila, 4).toString());
+            }
+        });
+    }
+    private void configurarSeleccionSeries() {
+
+    tblSeries.getSelectionModel().addListSelectionListener(e -> {
+
+        int fila = tblSeries.getSelectedRow();
+
+        if (fila != -1) {
+
+            txtIdSerie.setText(
+                    tblSeries.getValueAt(fila, 0).toString());
+
+            txtNombreSerie.setText(
+                    tblSeries.getValueAt(fila, 1).toString());
+
+            txtAnioSerie.setText(
+                    tblSeries.getValueAt(fila, 2).toString());
+
+            txtGeneroSerie.setText(
+                    tblSeries.getValueAt(fila, 3).toString());
+
+            txtTemporadasSerie.setText(
+                    tblSeries.getValueAt(fila, 4).toString());
+
+            txtEpisodiosSerie.setText(
+                    tblSeries.getValueAt(fila, 5).toString());
+            }
+        });
+    }
+    
+    private void configurarSeleccionEjemplares() {
+
+    tblEjemplares.getSelectionModel().addListSelectionListener(e -> {
+
+        int fila = tblEjemplares.getSelectedRow();
+
+        if (fila != -1) {
+
+            txtIdEjemplar.setText(
+                    tblEjemplares.getValueAt(fila, 0).toString());
+
+            txtEstadoEjemplar.setText(
+                    tblEjemplares.getValueAt(fila, 3).toString());
+
+            int id = Integer.parseInt(txtIdEjemplar.getText());
+
+            for (Ejemplar ej : Ejemplar.listarEjemplares()) {
+
+                if (ej.getId_ejemplar() == id) {
+
+                    for (int i = 0; i < cmbObraEjemplar.getItemCount(); i++) {
+
+                        if (cmbObraEjemplar.getItemAt(i).getId_obra()
+                                == ej.getObra().getId_obra()) {
+
+                            cmbObraEjemplar.setSelectedIndex(i);
+                            break;
+                        }
+                    }
+
+                    for (int i = 0; i < cmbFormatoEjemplar.getItemCount(); i++) {
+
+                        if (cmbFormatoEjemplar.getItemAt(i).getId_formato()
+                                == ej.getFormato().getId_formato()) {
+
+                            cmbFormatoEjemplar.setSelectedIndex(i);
+                            break;
+                            }
+                        }
+
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     /**
@@ -38,11 +240,11 @@ public class AdminObras extends javax.swing.JFrame {
         txtAnioPelicula = new javax.swing.JTextField();
         txtGeneroPelicula = new javax.swing.JTextField();
         txtDuracionPelicula = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
+        btnAgregarPelicula = new javax.swing.JButton();
+        btnModificarPelicula = new javax.swing.JButton();
+        btnEliminarPelicula = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblPeliculas = new javax.swing.JTable();
         buscarPelicula = new javax.swing.JLabel();
         txtBuscarPelicula = new javax.swing.JTextField();
         jPanel2 = new javax.swing.JPanel();
@@ -51,10 +253,10 @@ public class AdminObras extends javax.swing.JFrame {
         txtNombreSerie = new javax.swing.JTextField();
         txtAnioSerie = new javax.swing.JTextField();
         txtGeneroSerie = new javax.swing.JTextField();
-        txtDuracionPelicula1 = new javax.swing.JTextField();
-        jButton4 = new javax.swing.JButton();
-        jButton5 = new javax.swing.JButton();
-        jButton6 = new javax.swing.JButton();
+        txtTemporadasSerie = new javax.swing.JTextField();
+        btnAgregarSerie = new javax.swing.JButton();
+        btnModificarSeries = new javax.swing.JButton();
+        btnEliminarSerie = new javax.swing.JButton();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
@@ -64,7 +266,7 @@ public class AdminObras extends javax.swing.JFrame {
         jLabel10 = new javax.swing.JLabel();
         txtBuscarPelicula1 = new javax.swing.JTextField();
         jLabel11 = new javax.swing.JLabel();
-        txtEpisodios = new javax.swing.JTextField();
+        txtEpisodiosSerie = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
         jLabel13 = new javax.swing.JLabel();
@@ -98,18 +300,23 @@ public class AdminObras extends javax.swing.JFrame {
 
         txtIdPelicula.setEditable(false);
 
-        jButton1.setText("Agregar");
-
-        jButton2.setText("Modificar");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
+        btnAgregarPelicula.setText("Agregar");
+        btnAgregarPelicula.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+                btnAgregarPeliculaActionPerformed(evt);
             }
         });
 
-        jButton3.setText("Eliminar");
+        btnModificarPelicula.setText("Modificar");
+        btnModificarPelicula.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnModificarPeliculaActionPerformed(evt);
+            }
+        });
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        btnEliminarPelicula.setText("Eliminar");
+
+        tblPeliculas.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null},
                 {null, null, null, null, null},
@@ -135,10 +342,10 @@ public class AdminObras extends javax.swing.JFrame {
                 return canEdit [columnIndex];
             }
         });
-        jTable1.setColumnSelectionAllowed(true);
-        jTable1.getTableHeader().setReorderingAllowed(false);
-        jScrollPane1.setViewportView(jTable1);
-        jTable1.getColumnModel().getSelectionModel().setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblPeliculas.setColumnSelectionAllowed(true);
+        tblPeliculas.getTableHeader().setReorderingAllowed(false);
+        jScrollPane1.setViewportView(tblPeliculas);
+        tblPeliculas.getColumnModel().getSelectionModel().setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
 
         buscarPelicula.setText("Buscar:");
 
@@ -174,12 +381,12 @@ public class AdminObras extends javax.swing.JFrame {
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(txtDuracionPelicula)
                                     .addGroup(jPanel1Layout.createSequentialGroup()
-                                        .addComponent(jButton1)
+                                        .addComponent(btnAgregarPelicula)
                                         .addGap(18, 18, 18)
-                                        .addComponent(jButton2)
+                                        .addComponent(btnModificarPelicula)
                                         .addGap(0, 0, Short.MAX_VALUE)))))
                         .addGap(18, 18, 18)
-                        .addComponent(jButton3))
+                        .addComponent(btnEliminarPelicula))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(buscarPelicula)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -211,9 +418,9 @@ public class AdminObras extends javax.swing.JFrame {
                     .addComponent(txtDuracionPelicula, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1)
-                    .addComponent(jButton2)
-                    .addComponent(jButton3))
+                    .addComponent(btnAgregarPelicula)
+                    .addComponent(btnModificarPelicula)
+                    .addComponent(btnEliminarPelicula))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 23, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(buscarPelicula)
@@ -229,22 +436,27 @@ public class AdminObras extends javax.swing.JFrame {
 
         txtIdSerie.setEditable(false);
 
-        txtDuracionPelicula1.addActionListener(new java.awt.event.ActionListener() {
+        txtTemporadasSerie.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtDuracionPelicula1ActionPerformed(evt);
+                txtTemporadasSerieActionPerformed(evt);
             }
         });
 
-        jButton4.setText("Agregar");
-
-        jButton5.setText("Modificar");
-        jButton5.addActionListener(new java.awt.event.ActionListener() {
+        btnAgregarSerie.setText("Agregar");
+        btnAgregarSerie.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton5ActionPerformed(evt);
+                btnAgregarSerieActionPerformed(evt);
             }
         });
 
-        jButton6.setText("Eliminar");
+        btnModificarSeries.setText("Modificar");
+        btnModificarSeries.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnModificarSeriesActionPerformed(evt);
+            }
+        });
+
+        btnEliminarSerie.setText("Eliminar");
 
         jLabel7.setText("ID:");
 
@@ -285,9 +497,9 @@ public class AdminObras extends javax.swing.JFrame {
 
         jLabel11.setText("Episodios");
 
-        txtEpisodios.addActionListener(new java.awt.event.ActionListener() {
+        txtEpisodiosSerie.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtEpisodiosActionPerformed(evt);
+                txtEpisodiosSerieActionPerformed(evt);
             }
         });
 
@@ -305,11 +517,11 @@ public class AdminObras extends javax.swing.JFrame {
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(jLabel6)
                         .addGap(18, 18, 18)
-                        .addComponent(jButton4)
+                        .addComponent(btnAgregarSerie)
                         .addGap(18, 18, 18)
-                        .addComponent(jButton6)
-                        .addGap(21, 21, 21)
-                        .addComponent(jButton5))
+                        .addComponent(btnModificarSeries)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnEliminarSerie))
                     .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                         .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
                             .addComponent(jLabel9)
@@ -329,9 +541,9 @@ public class AdminObras extends javax.swing.JFrame {
                                 .addComponent(jLabel11))
                             .addGap(51, 51, 51)
                             .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(txtDuracionPelicula1, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtTemporadasSerie, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addComponent(txtGeneroSerie, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(txtEpisodios, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                .addComponent(txtEpisodiosSerie, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE))))
                     .addComponent(jScrollPane2))
                 .addContainerGap(34, Short.MAX_VALUE))
         );
@@ -357,16 +569,16 @@ public class AdminObras extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(txtDuracionPelicula1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtTemporadasSerie, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 11, Short.MAX_VALUE)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtEpisodios, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtEpisodiosSerie, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel11))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton4)
-                    .addComponent(jButton5)
-                    .addComponent(jButton6))
+                    .addComponent(btnAgregarSerie)
+                    .addComponent(btnModificarSeries)
+                    .addComponent(btnEliminarSerie))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(buscarPelicula1)
@@ -388,9 +600,20 @@ public class AdminObras extends javax.swing.JFrame {
 
         txtIdEjemplar.setEditable(false);
 
+        cmbObraEjemplar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbObraEjemplarActionPerformed(evt);
+            }
+        });
+
         txtEstadoEjemplar.setEditable(false);
 
         btnAgregarEjemplar.setText("Agregar");
+        btnAgregarEjemplar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAgregarEjemplarActionPerformed(evt);
+            }
+        });
 
         btnModificarEjemplar.setText("Modificar");
 
@@ -541,21 +764,114 @@ public class AdminObras extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void btnModificarPeliculaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarPeliculaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_btnModificarPeliculaActionPerformed
 
-    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+    private void btnModificarSeriesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarSeriesActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton5ActionPerformed
+    }//GEN-LAST:event_btnModificarSeriesActionPerformed
 
-    private void txtDuracionPelicula1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDuracionPelicula1ActionPerformed
+    private void txtTemporadasSerieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTemporadasSerieActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtDuracionPelicula1ActionPerformed
+    }//GEN-LAST:event_txtTemporadasSerieActionPerformed
 
-    private void txtEpisodiosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtEpisodiosActionPerformed
+    private void txtEpisodiosSerieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtEpisodiosSerieActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtEpisodiosActionPerformed
+    }//GEN-LAST:event_txtEpisodiosSerieActionPerformed
+
+    private void cmbObraEjemplarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbObraEjemplarActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbObraEjemplarActionPerformed
+
+    private void btnAgregarSerieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarSerieActionPerformed
+        // TODO add your handling code here:
+        try {
+
+        String nombre = txtNombreSerie.getText().trim();
+        int anio = Integer.parseInt(txtAnioSerie.getText());
+        String genero = txtGeneroSerie.getText().trim();
+        int temporadas = Integer.parseInt(txtTemporadasSerie.getText());
+        int episodios = Integer.parseInt(txtEpisodiosSerie.getText());
+
+        if (nombre.isEmpty() || genero.isEmpty()
+                || anio <= 0 || temporadas <= 0 || episodios <= 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese datos validos");
+
+            return;
+        }
+
+        String resultado = Serie.insertSerie(
+                nombre, anio, genero, temporadas, episodios);
+
+        JOptionPane.showMessageDialog(this, resultado);
+
+        cargarSeries();
+        cargarComboObras();
+
+    } catch (NumberFormatException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "El año, temporadas y episodios deben ser numeros");
+    }
+        
+    }//GEN-LAST:event_btnAgregarSerieActionPerformed
+
+    private void btnAgregarPeliculaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarPeliculaActionPerformed
+        // TODO add your handling code here:
+        try {
+
+        String nombre = txtNombrePelicula.getText().trim();
+        int anio = Integer.parseInt(txtAnioPelicula.getText());
+        String genero = txtGeneroPelicula.getText().trim();
+        int duracion = Integer.parseInt(txtDuracionPelicula.getText());
+
+        if (nombre.isEmpty() || genero.isEmpty() 
+            || anio <= 0 || duracion <= 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Ingrese datos validos");
+
+            return;
+        }
+
+        String resultado = Pelicula.insertPelicula(
+                nombre, anio, genero, duracion);
+
+        JOptionPane.showMessageDialog(this, resultado);
+
+        cargarPeliculas();
+        cargarComboObras();
+
+    } catch (NumberFormatException e) {
+
+        JOptionPane.showMessageDialog(this,
+                "El año y la duracion deben ser numeros");
+    }
+    }//GEN-LAST:event_btnAgregarPeliculaActionPerformed
+
+    private void btnAgregarEjemplarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarEjemplarActionPerformed
+        // TODO add your handling code here:
+        Obra o = (Obra) cmbObraEjemplar.getSelectedItem();
+        Formato f = (Formato) cmbFormatoEjemplar.getSelectedItem();
+
+        if (o == null || f == null) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una obra y un formato");
+
+            return;
+        }
+
+        String resultado = Ejemplar.insertEjemplar(
+                o.getId_obra(), f.getId_formato());
+
+        JOptionPane.showMessageDialog(this, resultado);
+
+        cargarEjemplares();
+    }//GEN-LAST:event_btnAgregarEjemplarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -595,20 +911,20 @@ public class AdminObras extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel BuscarEjemplar;
     private javax.swing.JButton btnAgregarEjemplar;
+    private javax.swing.JButton btnAgregarPelicula;
+    private javax.swing.JButton btnAgregarSerie;
     private javax.swing.JButton btnArrendar;
     private javax.swing.JButton btnDevolver;
     private javax.swing.JButton btnEliminarEjemplar;
+    private javax.swing.JButton btnEliminarPelicula;
+    private javax.swing.JButton btnEliminarSerie;
     private javax.swing.JButton btnModificarEjemplar;
+    private javax.swing.JButton btnModificarPelicula;
+    private javax.swing.JButton btnModificarSeries;
     private javax.swing.JLabel buscarPelicula;
     private javax.swing.JLabel buscarPelicula1;
-    private javax.swing.JComboBox<String> cmbFormatoEjemplar;
-    private javax.swing.JComboBox<String> cmbObraEjemplar;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JButton jButton5;
-    private javax.swing.JButton jButton6;
+    private javax.swing.JComboBox<Formato> cmbFormatoEjemplar;
+    private javax.swing.JComboBox<Obra> cmbObraEjemplar;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -631,8 +947,8 @@ public class AdminObras extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JTabbedPane jTabbedPane1;
-    private javax.swing.JTable jTable1;
     private javax.swing.JTable tblEjemplares;
+    private javax.swing.JTable tblPeliculas;
     private javax.swing.JTable tblSeries;
     private javax.swing.JTextField txtAnioPelicula;
     private javax.swing.JTextField txtAnioSerie;
@@ -640,8 +956,7 @@ public class AdminObras extends javax.swing.JFrame {
     private javax.swing.JTextField txtBuscarPelicula;
     private javax.swing.JTextField txtBuscarPelicula1;
     private javax.swing.JTextField txtDuracionPelicula;
-    private javax.swing.JTextField txtDuracionPelicula1;
-    private javax.swing.JTextField txtEpisodios;
+    private javax.swing.JTextField txtEpisodiosSerie;
     private javax.swing.JTextField txtEstadoEjemplar;
     private javax.swing.JTextField txtGeneroPelicula;
     private javax.swing.JTextField txtGeneroSerie;
@@ -650,5 +965,6 @@ public class AdminObras extends javax.swing.JFrame {
     private javax.swing.JTextField txtIdSerie;
     private javax.swing.JTextField txtNombrePelicula;
     private javax.swing.JTextField txtNombreSerie;
+    private javax.swing.JTextField txtTemporadasSerie;
     // End of variables declaration//GEN-END:variables
 }
