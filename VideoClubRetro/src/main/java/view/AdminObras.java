@@ -31,7 +31,48 @@ public class AdminObras extends javax.swing.JFrame {
         configurarSeleccionPeliculas();
         configurarSeleccionSeries();
         configurarSeleccionEjemplares();
+        configurarBuscadores();
         
+    }
+    private void configurarBuscadores() {
+        javax.swing.table.TableRowSorter<DefaultTableModel> sorterPelis =
+                new javax.swing.table.TableRowSorter<>((DefaultTableModel) tblPeliculas.getModel());
+        tblPeliculas.setRowSorter(sorterPelis);
+        txtBuscarPelicula.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void filtrar() {
+                String texto = txtBuscarPelicula.getText().trim();
+                sorterPelis.setRowFilter(texto.isEmpty() ? null : javax.swing.RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(texto)));
+            }
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { filtrar(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { filtrar(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { filtrar(); }
+        });
+
+        javax.swing.table.TableRowSorter<DefaultTableModel> sorterSeries =
+                new javax.swing.table.TableRowSorter<>((DefaultTableModel) tblSeries.getModel());
+        tblSeries.setRowSorter(sorterSeries);
+        txtBuscarPelicula1.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void filtrar() {
+                String texto = txtBuscarPelicula1.getText().trim();
+                sorterSeries.setRowFilter(texto.isEmpty() ? null : javax.swing.RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(texto)));
+            }
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { filtrar(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { filtrar(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { filtrar(); }
+        });
+
+        javax.swing.table.TableRowSorter<DefaultTableModel> sorterEjemplares =
+                new javax.swing.table.TableRowSorter<>((DefaultTableModel) tblEjemplares.getModel());
+        tblEjemplares.setRowSorter(sorterEjemplares);
+        txtBuscarEjemplar.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void filtrar() {
+                String texto = txtBuscarEjemplar.getText().trim();
+                sorterEjemplares.setRowFilter(texto.isEmpty() ? null : javax.swing.RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(texto)));
+            }
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { filtrar(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { filtrar(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { filtrar(); }
+        });
     }
     
     private void cargarPeliculas() {
@@ -981,7 +1022,7 @@ public class AdminObras extends javax.swing.JFrame {
          JOptionPane.showMessageDialog(this, "ID inválido.");
      
     }//GEN-LAST:event_btnEliminarPeliculaActionPerformed
-
+    }
     private void btnEliminarSerieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarSerieActionPerformed
         try {
             if (txtIdSerie.getText().trim().isEmpty()) {
