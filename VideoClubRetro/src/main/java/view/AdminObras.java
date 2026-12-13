@@ -462,6 +462,11 @@ public class AdminObras extends javax.swing.JFrame {
         });
 
         btnEliminarSerie.setText("Eliminar");
+        btnEliminarSerie.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEliminarSerieActionPerformed(evt);
+            }
+        });
 
         jLabel7.setText("ID:");
 
@@ -798,7 +803,32 @@ public class AdminObras extends javax.swing.JFrame {
     }//GEN-LAST:event_btnModificarPeliculaActionPerformed
 
     private void btnModificarSeriesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarSeriesActionPerformed
-        // TODO add your handling code here:
+        try {
+            if (txtIdSerie.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione una serie de la tabla para modificar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdSerie.getText().trim());
+            String nombre = txtNombreSerie.getText().trim();
+            int anio = Integer.parseInt(txtAnioSerie.getText().trim());
+            String genero = txtGeneroSerie.getText().trim();
+            int temporadas = Integer.parseInt(txtTemporadasSerie.getText().trim());
+            int episodios = Integer.parseInt(txtEpisodiosSerie.getText().trim());
+
+            if (nombre.isEmpty() || genero.isEmpty() || anio <= 0 || temporadas <= 0 || episodios <= 0) {
+                JOptionPane.showMessageDialog(this, "Ingrese datos válidos para la serie.");
+                return;
+            }
+
+            String resultado = Serie.actualizarSerie(id, nombre, anio, genero, temporadas, episodios);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            cargarSeries();
+            cargarComboObras();
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID, año, temporadas y episodios deben ser números.");
+        }
     }//GEN-LAST:event_btnModificarSeriesActionPerformed
 
     private void txtTemporadasSerieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTemporadasSerieActionPerformed
@@ -931,6 +961,37 @@ public class AdminObras extends javax.swing.JFrame {
          JOptionPane.showMessageDialog(this, "ID inválido.");
      
     }//GEN-LAST:event_btnEliminarPeliculaActionPerformed
+
+    private void btnEliminarSerieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarSerieActionPerformed
+        try {
+            if (txtIdSerie.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione una serie de la tabla para eliminar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdSerie.getText().trim());
+
+            int confirmar = JOptionPane.showConfirmDialog(this,
+                    "¿Seguro que desea eliminar esta serie?", "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (confirmar != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            String resultado = Obra.borraPorId(id);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            txtIdSerie.setText("");
+            txtNombreSerie.setText("");
+            txtAnioSerie.setText("");
+            txtGeneroSerie.setText("");
+            txtTemporadasSerie.setText("");
+            txtEpisodiosSerie.setText("");
+
+            cargarSeries();
+            cargarComboObras();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID inválido.");
+        }
+    }//GEN-LAST:event_btnEliminarSerieActionPerformed
 
     /**
      * @param args the command line arguments
