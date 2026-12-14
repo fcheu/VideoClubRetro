@@ -182,55 +182,70 @@ public abstract class Obra {
 }
     public static ArrayList<Obra> listarObras() {
 
-    ArrayList<Obra> lista = new ArrayList<>();
+        ArrayList<Obra> lista = new ArrayList<>();
 
-    String sql = "SELECT o.*, p.duracion, s.temporadas, s.episodios " + "FROM obra o " + "LEFT JOIN pelicula p ON o.id_obra = p.id_obra " + "LEFT JOIN serie s ON o.id_obra = s.id_obra";
+        String sql = "SELECT o.*, p.duracion, s.temporadas, s.episodios " + "FROM obra o " + "LEFT JOIN pelicula p ON o.id_obra = p.id_obra " 
+                    + "LEFT JOIN serie s ON o.id_obra = s.id_obra";
 
-    try (Connection con = Conexion.conectar()) {
+        try (Connection con = Conexion.conectar()) {
 
-        if (con == null) {
+            if (con == null) {
             return lista;
-        }
-
-        PreparedStatement ps = con.prepareStatement(sql);
-
-        ResultSet rs = ps.executeQuery();
-
-        while (rs.next()) {
-
-            Obra obra;
-
-            if (rs.getString("tipo_obra").equals("Pelicula")) {
-
-                obra = new Pelicula(
-                        rs.getInt("id_obra"),
-                        rs.getString("nombre"),
-                        rs.getInt("anio"),
-                        rs.getString("genero"),
-                        rs.getInt("duracion")
-                );
-
-            } else {
-
-                obra = new Serie(
-                        rs.getInt("id_obra"),
-                        rs.getString("nombre"),
-                        rs.getInt("anio"),
-                        rs.getString("genero"),
-                        rs.getInt("temporadas"),
-                        rs.getInt("episodios")
-                );
             }
 
-            lista.add(obra);
+            PreparedStatement ps = con.prepareStatement(sql);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+
+                Obra obra;
+
+                if (rs.getString("tipo_obra").equals("Pelicula")) {
+
+                    obra = new Pelicula(
+                            rs.getInt("id_obra"),
+                            rs.getString("nombre"),
+                            rs.getInt("anio"),
+                            rs.getString("genero"),
+                            rs.getInt("duracion")
+                    );
+
+                } else {
+
+                    obra = new Serie(
+                            rs.getInt("id_obra"),
+                            rs.getString("nombre"),
+                           rs.getInt("anio"),
+                            rs.getString("genero"),
+                            rs.getInt("temporadas"),
+                            rs.getInt("episodios")
+                    );
+                }
+
+                lista.add(obra);
+            }
+
+        } catch (SQLException e) {
+
+            System.out.println(e.getMessage());
         }
 
-    } catch (SQLException e) {
+        return lista;
+    }
+    public static ArrayList<Obra> listarObras(String tipo) {
+        
+        ArrayList<Obra> lista = new ArrayList<>();
+        
+        for (Obra o : listarObras()) {
+            
+            if (o.getTipoObra().equalsIgnoreCase(tipo)) {
+            lista.add(o);
+            }
+        }
 
-        System.out.println(e.getMessage());
+        return lista;
     }
 
-    return lista;
-}
 }
     
