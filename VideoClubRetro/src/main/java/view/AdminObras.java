@@ -11,6 +11,9 @@ import model.Formato;
 import model.Ejemplar;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.JOptionPane;
+import javax.swing.table.TableRowSorter;
+import javax.swing.RowFilter;
+import java.util.regex.Pattern;
 
 /**
  *
@@ -31,8 +34,14 @@ public class AdminObras extends javax.swing.JFrame {
         configurarSeleccionPeliculas();
         configurarSeleccionSeries();
         configurarSeleccionEjemplares();
+        configurarBuscadores();
         
     }
+    private void configurarBuscadores() {
+        tblPeliculas.setAutoCreateRowSorter(true);
+        tblSeries.setAutoCreateRowSorter(true);
+        tblEjemplares.setAutoCreateRowSorter(true);
+        }
     
     private void cargarPeliculas() {
 
@@ -41,7 +50,7 @@ public class AdminObras extends javax.swing.JFrame {
 
     modelo.setRowCount(0);
 
-    for (Obra o : Obra.listarObras()) {
+    for (Obra o : Obra.listarObras("Pelicula")) {
 
         if (o instanceof Pelicula) {
 
@@ -64,7 +73,7 @@ public class AdminObras extends javax.swing.JFrame {
 
     modelo.setRowCount(0);
 
-    for (Obra o : Obra.listarObras()) {
+    for (Obra o : Obra.listarObras("Serie")) {
 
         if (o instanceof Serie) {
 
@@ -99,12 +108,13 @@ public class AdminObras extends javax.swing.JFrame {
         }
     }
     private void cargarComboObras() {
+        tblEjemplares.clearSelection();
 
-    cmbObraEjemplar.removeAllItems();
+        cmbObraEjemplar.removeAllItems();
 
-    for (Obra o : Obra.listarObras()) {
+        for (Obra o : Obra.listarObras()) {
 
-        cmbObraEjemplar.addItem(o);
+            cmbObraEjemplar.addItem(o);
         }
     }
     
@@ -123,6 +133,10 @@ public class AdminObras extends javax.swing.JFrame {
     tblPeliculas.getSelectionModel().addListSelectionListener(e -> {
 
         int fila = tblPeliculas.getSelectedRow();
+        
+        if (fila == -1) {
+            txtIdPelicula.setText("");
+        }
 
         if (fila != -1) {
 
@@ -144,10 +158,14 @@ public class AdminObras extends javax.swing.JFrame {
         });
     }
     private void configurarSeleccionSeries() {
-
-    tblSeries.getSelectionModel().addListSelectionListener(e -> {
+        
+        tblSeries.getSelectionModel().addListSelectionListener(e -> {
 
         int fila = tblSeries.getSelectedRow();
+        
+        if (fila == -1) {
+            txtIdSerie.setText("");
+        }
 
         if (fila != -1) {
 
@@ -173,42 +191,55 @@ public class AdminObras extends javax.swing.JFrame {
     }
     
     private void configurarSeleccionEjemplares() {
+        
+        btnArrendar.setEnabled(false);
+        btnDevolver.setEnabled(false);
 
-    tblEjemplares.getSelectionModel().addListSelectionListener(e -> {
+        tblEjemplares.getSelectionModel().addListSelectionListener(e -> {
 
-        int fila = tblEjemplares.getSelectedRow();
+            int fila = tblEjemplares.getSelectedRow();
 
-        if (fila != -1) {
+            if (fila == -1) {
+                btnArrendar.setEnabled(false);
+                btnDevolver.setEnabled(false);
+                txtIdEjemplar.setText("");
+                txtEstadoEjemplar.setText("");
+            }
 
-            txtIdEjemplar.setText(
-                    tblEjemplares.getValueAt(fila, 0).toString());
+            if (fila != -1) {
 
-            txtEstadoEjemplar.setText(
-                    tblEjemplares.getValueAt(fila, 3).toString());
+                txtIdEjemplar.setText(
+                        tblEjemplares.getValueAt(fila, 0).toString());
 
-            int id = Integer.parseInt(txtIdEjemplar.getText());
+                txtEstadoEjemplar.setText(
+                        tblEjemplares.getValueAt(fila, 3).toString());
 
-            for (Ejemplar ej : Ejemplar.listarEjemplares()) {
+                int id = Integer.parseInt(txtIdEjemplar.getText());
 
-                if (ej.getId_ejemplar() == id) {
+                for (Ejemplar ej : Ejemplar.listarEjemplares()) {
 
-                    for (int i = 0; i < cmbObraEjemplar.getItemCount(); i++) {
+                    if (ej.getId_ejemplar() == id) {
 
-                        if (cmbObraEjemplar.getItemAt(i).getId_obra()
-                                == ej.getObra().getId_obra()) {
+                        btnArrendar.setEnabled(ej.puedeArrendar());
+                        btnDevolver.setEnabled(ej.puedeDevolver());
 
-                            cmbObraEjemplar.setSelectedIndex(i);
-                            break;
+                        for (int i = 0; i < cmbObraEjemplar.getItemCount(); i++) {
+
+                            if (cmbObraEjemplar.getItemAt(i).getId_obra()
+                                    == ej.getObra().getId_obra()) {
+
+                                cmbObraEjemplar.setSelectedIndex(i);
+                                break;
+                            }
                         }
-                    }
 
-                    for (int i = 0; i < cmbFormatoEjemplar.getItemCount(); i++) {
+                        for (int i = 0; i < cmbFormatoEjemplar.getItemCount(); i++) {
 
-                        if (cmbFormatoEjemplar.getItemAt(i).getId_formato()
-                                == ej.getFormato().getId_formato()) {
+                            if (cmbFormatoEjemplar.getItemAt(i).getId_formato()
+                                    == ej.getFormato().getId_formato()) {
 
-                            cmbFormatoEjemplar.setSelectedIndex(i);
-                            break;
+                                cmbFormatoEjemplar.setSelectedIndex(i);
+                                break;
                             }
                         }
 
@@ -217,6 +248,7 @@ public class AdminObras extends javax.swing.JFrame {
                 }
             }
         });
+   
     }
 
     /**
@@ -264,7 +296,7 @@ public class AdminObras extends javax.swing.JFrame {
         tblSeries = new javax.swing.JTable();
         buscarPelicula1 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
-        txtBuscarPelicula1 = new javax.swing.JTextField();
+        txtBuscarSerie = new javax.swing.JTextField();
         jLabel11 = new javax.swing.JLabel();
         txtEpisodiosSerie = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
@@ -315,6 +347,11 @@ public class AdminObras extends javax.swing.JFrame {
         });
 
         btnEliminarPelicula.setText("Eliminar");
+        btnEliminarPelicula.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEliminarPeliculaActionPerformed(evt);
+            }
+        });
 
         tblPeliculas.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -331,7 +368,7 @@ public class AdminObras extends javax.swing.JFrame {
                 java.lang.Integer.class, java.lang.String.class, java.lang.Integer.class, java.lang.String.class, java.lang.Integer.class
             };
             boolean[] canEdit = new boolean [] {
-                false, false, false, true, true
+                false, false, false, false, false
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -348,6 +385,17 @@ public class AdminObras extends javax.swing.JFrame {
         tblPeliculas.getColumnModel().getSelectionModel().setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
 
         buscarPelicula.setText("Buscar:");
+
+        txtBuscarPelicula.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtBuscarPeliculaActionPerformed(evt);
+            }
+        });
+        txtBuscarPelicula.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtBuscarPeliculaKeyReleased(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -372,9 +420,9 @@ public class AdminObras extends javax.swing.JFrame {
                                     .addComponent(jLabel2)
                                     .addComponent(jLabel1))
                                 .addGap(54, 54, 54)
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(txtIdPelicula)
-                                    .addComponent(txtNombrePelicula, javax.swing.GroupLayout.DEFAULT_SIZE, 144, Short.MAX_VALUE)))
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtNombrePelicula)
+                                    .addComponent(txtIdPelicula)))
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jLabel5)
                                 .addGap(18, 18, 18)
@@ -391,7 +439,7 @@ public class AdminObras extends javax.swing.JFrame {
                         .addComponent(buscarPelicula)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtBuscarPelicula)))
-                .addContainerGap(52, Short.MAX_VALUE))
+                .addContainerGap(79, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -426,8 +474,8 @@ public class AdminObras extends javax.swing.JFrame {
                     .addComponent(buscarPelicula)
                     .addComponent(txtBuscarPelicula, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(47, 47, 47))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 236, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(14, 14, 14))
         );
 
         jTabbedPane1.addTab("Películas", jPanel1);
@@ -457,6 +505,11 @@ public class AdminObras extends javax.swing.JFrame {
         });
 
         btnEliminarSerie.setText("Eliminar");
+        btnEliminarSerie.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEliminarSerieActionPerformed(evt);
+            }
+        });
 
         jLabel7.setText("ID:");
 
@@ -476,7 +529,7 @@ public class AdminObras extends javax.swing.JFrame {
                 java.lang.Integer.class, java.lang.String.class, java.lang.Integer.class, java.lang.String.class, java.lang.Integer.class, java.lang.Integer.class
             };
             boolean[] canEdit = new boolean [] {
-                false, false, false, true, true, true
+                false, false, false, false, false, false
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -487,6 +540,7 @@ public class AdminObras extends javax.swing.JFrame {
                 return canEdit [columnIndex];
             }
         });
+        tblSeries.setColumnSelectionAllowed(true);
         tblSeries.getTableHeader().setReorderingAllowed(false);
         jScrollPane2.setViewportView(tblSeries);
         tblSeries.getColumnModel().getSelectionModel().setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
@@ -494,6 +548,17 @@ public class AdminObras extends javax.swing.JFrame {
         buscarPelicula1.setText("Buscar:");
 
         jLabel10.setText("Genero:");
+
+        txtBuscarSerie.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtBuscarSerieActionPerformed(evt);
+            }
+        });
+        txtBuscarSerie.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtBuscarSerieKeyReleased(evt);
+            }
+        });
 
         jLabel11.setText("Episodios");
 
@@ -509,43 +574,47 @@ public class AdminObras extends javax.swing.JFrame {
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(buscarPelicula1)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtBuscarPelicula1, javax.swing.GroupLayout.PREFERRED_SIZE, 472, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addComponent(buscarPelicula1)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtBuscarSerie, javax.swing.GroupLayout.PREFERRED_SIZE, 472, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel10)
+                                    .addComponent(jLabel11)
+                                    .addComponent(jLabel9))
+                                .addGap(51, 51, 51)
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(txtGeneroSerie, javax.swing.GroupLayout.DEFAULT_SIZE, 183, Short.MAX_VALUE)
+                                    .addComponent(txtTemporadasSerie)
+                                    .addComponent(txtEpisodiosSerie)))
+                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addComponent(jLabel6)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnAgregarSerie)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnModificarSeries)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnEliminarSerie)))
+                        .addGap(0, 61, Short.MAX_VALUE))
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jLabel6)
-                        .addGap(18, 18, 18)
-                        .addComponent(btnAgregarSerie)
-                        .addGap(18, 18, 18)
-                        .addComponent(btnModificarSeries)
-                        .addGap(18, 18, 18)
-                        .addComponent(btnEliminarSerie))
-                    .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
-                            .addComponent(jLabel9)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(txtAnioSerie, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
-                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jLabel8)
-                                .addComponent(jLabel7))
-                            .addGap(54, 54, 54)
-                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(txtNombreSerie)
-                                .addComponent(txtIdSerie)))
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
-                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jLabel10)
-                                .addComponent(jLabel11))
-                            .addGap(51, 51, 51)
-                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(txtTemporadasSerie, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(txtGeneroSerie, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(txtEpisodiosSerie, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                    .addComponent(jScrollPane2))
-                .addContainerGap(34, Short.MAX_VALUE))
+                        .addComponent(jScrollPane2)
+                        .addGap(34, 34, 34))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(txtAnioSerie, javax.swing.GroupLayout.PREFERRED_SIZE, 183, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel8)
+                                    .addComponent(jLabel7))
+                                .addGap(54, 54, 54)
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(txtNombreSerie, javax.swing.GroupLayout.DEFAULT_SIZE, 183, Short.MAX_VALUE)
+                                    .addComponent(txtIdSerie))))
+                        .addContainerGap(293, Short.MAX_VALUE))))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -582,10 +651,10 @@ public class AdminObras extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(buscarPelicula1)
-                    .addComponent(txtBuscarPelicula1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtBuscarSerie, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(25, 25, 25))
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 212, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(16, 16, 16))
         );
 
         jTabbedPane1.addTab("Series", jPanel2);
@@ -616,14 +685,45 @@ public class AdminObras extends javax.swing.JFrame {
         });
 
         btnModificarEjemplar.setText("Modificar");
+        btnModificarEjemplar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnModificarEjemplarActionPerformed(evt);
+            }
+        });
 
         btnEliminarEjemplar.setText("Eliminar");
+        btnEliminarEjemplar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEliminarEjemplarActionPerformed(evt);
+            }
+        });
 
         btnArrendar.setText("Arrendar");
+        btnArrendar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnArrendarActionPerformed(evt);
+            }
+        });
 
         btnDevolver.setText("Devolver");
+        btnDevolver.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDevolverActionPerformed(evt);
+            }
+        });
 
         BuscarEjemplar.setText("Buscar:");
+
+        txtBuscarEjemplar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtBuscarEjemplarActionPerformed(evt);
+            }
+        });
+        txtBuscarEjemplar.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtBuscarEjemplarKeyReleased(evt);
+            }
+        });
 
         tblEjemplares.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -668,39 +768,35 @@ public class AdminObras extends javax.swing.JFrame {
                         .addGap(213, 213, 213))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addComponent(jLabel15)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 59, Short.MAX_VALUE)
+                                .addComponent(txtEstadoEjemplar, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel3Layout.createSequentialGroup()
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel12)
+                                    .addComponent(jLabel13))
+                                .addGap(40, 40, 40)
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtIdEjemplar)
+                                    .addComponent(cmbObraEjemplar, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel3Layout.createSequentialGroup()
+                                .addComponent(jLabel14)
+                                .addGap(21, 21, 21)
+                                .addComponent(cmbFormatoEjemplar, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                        .addGap(43, 43, 43)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnModificarEjemplar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnEliminarEjemplar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnAgregarEjemplar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(194, 194, 194))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addComponent(BuscarEjemplar)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(txtBuscarEjemplar))
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(jLabel15)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 32, Short.MAX_VALUE)
-                                        .addComponent(txtEstadoEjemplar, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel3Layout.createSequentialGroup()
-                                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(jLabel12)
-                                            .addComponent(jLabel13))
-                                        .addGap(40, 40, 40)
-                                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(txtIdEjemplar)
-                                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                                .addComponent(cmbObraEjemplar, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                .addGap(0, 0, Short.MAX_VALUE))))
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel3Layout.createSequentialGroup()
-                                        .addComponent(jLabel14)
-                                        .addGap(21, 21, 21)
-                                        .addComponent(cmbFormatoEjemplar, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(0, 0, Short.MAX_VALUE)))
-                                .addGap(43, 43, 43)
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(btnModificarEjemplar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(btnEliminarEjemplar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(btnAgregarEjemplar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                        .addGap(194, 194, 194))
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 508, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 508, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
         jPanel3Layout.setVerticalGroup(
@@ -738,8 +834,8 @@ public class AdminObras extends javax.swing.JFrame {
                     .addComponent(BuscarEjemplar)
                     .addComponent(txtBuscarEjemplar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(68, Short.MAX_VALUE))
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 206, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(27, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Ejemplares", jPanel3);
@@ -750,14 +846,14 @@ public class AdminObras extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(26, 26, 26)
-                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 556, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(464, Short.MAX_VALUE))
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(440, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(31, 31, 31)
-                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 566, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(160, Short.MAX_VALUE))
         );
 
@@ -765,11 +861,61 @@ public class AdminObras extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnModificarPeliculaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarPeliculaActionPerformed
-        // TODO add your handling code here:
+        try {
+         if (txtIdPelicula.getText().trim().isEmpty()) {
+             JOptionPane.showMessageDialog(this, "Seleccione una película de la tabla para modificar.");
+             return;
+         }
+         int id = Integer.parseInt(txtIdPelicula.getText().trim());
+         String nombre = txtNombrePelicula.getText().trim();
+         int anio = Integer.parseInt(txtAnioPelicula.getText().trim());
+         String genero = txtGeneroPelicula.getText().trim();
+         int duracion = Integer.parseInt(txtDuracionPelicula.getText().trim());
+
+         if (nombre.isEmpty() || genero.isEmpty() || anio <= 0 || duracion <= 0) {
+             JOptionPane.showMessageDialog(this, "Ingrese datos válidos.");
+             return;
+         }
+
+         String resultado = Pelicula.actualizarPelicula(id, nombre, anio, genero, duracion);
+         JOptionPane.showMessageDialog(this, resultado);
+
+         cargarPeliculas();
+         cargarComboObras();
+         cargarEjemplares();
+     } catch (NumberFormatException e) {
+         JOptionPane.showMessageDialog(this, "El ID, año y duración deben ser números.");
+     }
+        
     }//GEN-LAST:event_btnModificarPeliculaActionPerformed
 
     private void btnModificarSeriesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarSeriesActionPerformed
-        // TODO add your handling code here:
+        try {
+            if (txtIdSerie.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione una serie de la tabla para modificar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdSerie.getText().trim());
+            String nombre = txtNombreSerie.getText().trim();
+            int anio = Integer.parseInt(txtAnioSerie.getText().trim());
+            String genero = txtGeneroSerie.getText().trim();
+            int temporadas = Integer.parseInt(txtTemporadasSerie.getText().trim());
+            int episodios = Integer.parseInt(txtEpisodiosSerie.getText().trim());
+
+            if (nombre.isEmpty() || genero.isEmpty() || anio <= 0 || temporadas <= 0 || episodios <= 0) {
+                JOptionPane.showMessageDialog(this, "Ingrese datos válidos para la serie.");
+                return;
+            }
+
+            String resultado = Serie.actualizarSerie(id, nombre, anio, genero, temporadas, episodios);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            cargarSeries();
+            cargarComboObras();
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID, año, temporadas y episodios deben ser números.");
+        }
     }//GEN-LAST:event_btnModificarSeriesActionPerformed
 
     private void txtTemporadasSerieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTemporadasSerieActionPerformed
@@ -873,6 +1019,193 @@ public class AdminObras extends javax.swing.JFrame {
         cargarEjemplares();
     }//GEN-LAST:event_btnAgregarEjemplarActionPerformed
 
+    private void btnEliminarPeliculaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarPeliculaActionPerformed
+        try {
+         if (txtIdPelicula.getText().trim().isEmpty()) {
+             JOptionPane.showMessageDialog(this, "Seleccione una película de la tabla para eliminar.");
+             return;
+         }
+         int id = Integer.parseInt(txtIdPelicula.getText().trim());
+
+         int confirmar = JOptionPane.showConfirmDialog(this,
+                 "¿Seguro que desea eliminar esta película?", "Confirmar", JOptionPane.YES_NO_OPTION);
+         if (confirmar != JOptionPane.YES_OPTION) {
+             return;
+         }
+
+         String resultado = Obra.borraPorId(id);
+         JOptionPane.showMessageDialog(this, resultado);
+
+         txtIdPelicula.setText("");
+         txtNombrePelicula.setText("");
+         txtAnioPelicula.setText("");
+         txtGeneroPelicula.setText("");
+         txtDuracionPelicula.setText("");
+
+         cargarPeliculas();
+         cargarComboObras();
+     } catch (NumberFormatException e) {
+         JOptionPane.showMessageDialog(this, "ID inválido.");
+     
+    }//GEN-LAST:event_btnEliminarPeliculaActionPerformed
+    }
+    private void btnEliminarSerieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarSerieActionPerformed
+        try {
+            if (txtIdSerie.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione una serie de la tabla para eliminar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdSerie.getText().trim());
+
+            int confirmar = JOptionPane.showConfirmDialog(this,
+                    "¿Seguro que desea eliminar esta serie?", "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (confirmar != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            String resultado = Obra.borraPorId(id);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            txtIdSerie.setText("");
+            txtNombreSerie.setText("");
+            txtAnioSerie.setText("");
+            txtGeneroSerie.setText("");
+            txtTemporadasSerie.setText("");
+            txtEpisodiosSerie.setText("");
+
+            cargarSeries();
+            cargarComboObras();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID inválido.");
+        }
+    }//GEN-LAST:event_btnEliminarSerieActionPerformed
+
+    private void btnModificarEjemplarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarEjemplarActionPerformed
+        try {
+            if (txtIdEjemplar.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione un ejemplar de la tabla para modificar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdEjemplar.getText().trim());
+            Obra o = (Obra) cmbObraEjemplar.getSelectedItem();
+            Formato f = (Formato) cmbFormatoEjemplar.getSelectedItem();
+
+            if (o == null || f == null) {
+                JOptionPane.showMessageDialog(this, "Seleccione una obra y un formato.");
+                return;
+            }
+
+            String resultado = Ejemplar.actualizarEjemplar(id, o.getId_obra(), f.getId_formato());
+            JOptionPane.showMessageDialog(this, resultado);
+
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID de ejemplar inválido.");
+        }
+    }//GEN-LAST:event_btnModificarEjemplarActionPerformed
+
+    private void btnEliminarEjemplarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarEjemplarActionPerformed
+        try {
+            if (txtIdEjemplar.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione un ejemplar de la tabla para eliminar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdEjemplar.getText().trim());
+
+            int confirmar = JOptionPane.showConfirmDialog(this,
+                    "¿Seguro que desea eliminar este ejemplar?", "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (confirmar != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            String resultado = Ejemplar.borraPorId(id);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            txtIdEjemplar.setText("");
+            txtEstadoEjemplar.setText("");
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID de ejemplar inválido.");
+        }
+    }//GEN-LAST:event_btnEliminarEjemplarActionPerformed
+
+    private void btnArrendarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnArrendarActionPerformed
+        try {
+            if (txtIdEjemplar.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione un ejemplar disponible de la tabla para arrendar.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdEjemplar.getText().trim());
+
+            String resultado = Ejemplar.arrendarEjemplar(id);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            txtIdEjemplar.setText("");
+            txtEstadoEjemplar.setText("");
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID de ejemplar inválido.");
+        }
+    }//GEN-LAST:event_btnArrendarActionPerformed
+
+    private void btnDevolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDevolverActionPerformed
+        try {
+            if (txtIdEjemplar.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Seleccione un ejemplar arrendado de la tabla para devolver.");
+                return;
+            }
+            int id = Integer.parseInt(txtIdEjemplar.getText().trim());
+
+            String resultado = Ejemplar.devolverEjemplar(id);
+            JOptionPane.showMessageDialog(this, resultado);
+
+            txtIdEjemplar.setText("");
+            txtEstadoEjemplar.setText("");
+            cargarEjemplares();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "ID de ejemplar inválido.");
+        }
+    }//GEN-LAST:event_btnDevolverActionPerformed
+
+    private void txtBuscarPeliculaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarPeliculaActionPerformed
+        // TODO add your handling code here: 
+    }//GEN-LAST:event_txtBuscarPeliculaActionPerformed
+
+    private void txtBuscarSerieActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarSerieActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtBuscarSerieActionPerformed
+
+    private void txtBuscarEjemplarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarEjemplarActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtBuscarEjemplarActionPerformed
+
+    private void txtBuscarPeliculaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarPeliculaKeyReleased
+        // TODO add your handling code here:
+        String texto = txtBuscarPelicula.getText();
+
+          TableRowSorter sorter = (TableRowSorter) tblPeliculas.getRowSorter();
+
+          sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texto)));
+    }//GEN-LAST:event_txtBuscarPeliculaKeyReleased
+
+    private void txtBuscarSerieKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarSerieKeyReleased
+        // TODO add your handling code here:
+        String texto = txtBuscarSerie.getText();
+
+        TableRowSorter sorter = (TableRowSorter) tblSeries.getRowSorter();
+
+        sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texto)));
+    }//GEN-LAST:event_txtBuscarSerieKeyReleased
+
+    private void txtBuscarEjemplarKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarEjemplarKeyReleased
+        // TODO add your handling code here:
+        String texto = txtBuscarEjemplar.getText();
+
+        TableRowSorter sorter = (TableRowSorter) tblEjemplares.getRowSorter();
+
+        sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texto)));
+    }//GEN-LAST:event_txtBuscarEjemplarKeyReleased
+
     /**
      * @param args the command line arguments
      */
@@ -954,7 +1287,7 @@ public class AdminObras extends javax.swing.JFrame {
     private javax.swing.JTextField txtAnioSerie;
     private javax.swing.JTextField txtBuscarEjemplar;
     private javax.swing.JTextField txtBuscarPelicula;
-    private javax.swing.JTextField txtBuscarPelicula1;
+    private javax.swing.JTextField txtBuscarSerie;
     private javax.swing.JTextField txtDuracionPelicula;
     private javax.swing.JTextField txtEpisodiosSerie;
     private javax.swing.JTextField txtEstadoEjemplar;

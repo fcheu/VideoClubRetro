@@ -3,7 +3,7 @@
  */
 
 package com.mycompany.videoclubretro;
-
+import view.AdminObras;
 import java.sql.SQLException;
 import model.Obra;
 import model.Formato;
@@ -18,13 +18,11 @@ import model.Serie;
 public class VideoClubRetro {
     
      public static void main(String[] args) {
-        try {
-
-            Obra.pruebaSelect();
-
-        } catch (SQLException e) {
-
-            System.out.println(e.getMessage());
-        }
+        java.awt.EventQueue.invokeLater(() -> {
+            AdminObras ventana = new AdminObras();
+            ventana.setLocationRelativeTo(null);
+            ventana.setVisible(true);
+        });
+    
     }
 }

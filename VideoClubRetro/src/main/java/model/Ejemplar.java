@@ -15,7 +15,7 @@ import java.util.ArrayList;
  *
  * @author torao
  */
-public class Ejemplar {
+public class Ejemplar implements Arrendable {
     
     private int id_ejemplar;
     private Obra obra;
@@ -61,6 +61,16 @@ public class Ejemplar {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+    
+    @Override
+    public boolean puedeArrendar() {
+        return estado.equalsIgnoreCase("Disponible");
+    }
+
+    @Override
+    public boolean puedeDevolver() {
+        return estado.equalsIgnoreCase("Arrendado");
     }
 
     @Override
